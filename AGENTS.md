@@ -33,7 +33,7 @@ An Electron desktop app: electron-vite builds it, electron-builder packages it, 
 
 ## Releases and Updates
 
-- Drover adds `.github/workflows/release.yml` and `.mocontrol/release.mjs`. Don't edit them.
+- Drover adds its release workflow and release script when it creates the app. Don't edit them.
 - A release runs `npm ci`, sets `version`, runs `npm run build`, then calls electron-builder with
   the `build` config plus Drover's output folder, signing and `publish` (generic update URL).
 - The repository has no update URL. Only a release build has `app-update.yml`, so updates
