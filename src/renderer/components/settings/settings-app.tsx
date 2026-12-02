@@ -33,7 +33,7 @@ export function SettingsApp({ section }: { section?: string }) {
 
   return (
     <SidebarProvider className="h-svh min-h-0 overflow-hidden">
-      <Sidebar collapsible="none" className="w-40 shrink-0 border-r border-sidebar-border">
+      <Sidebar collapsible="none" className="box-content w-40 shrink-0 border-r">
         {isMac && <SidebarHeader className="app-drag-region h-12 shrink-0" />}
         <SidebarContent>
           <SidebarGroup className={isMac ? "pt-0" : undefined}>

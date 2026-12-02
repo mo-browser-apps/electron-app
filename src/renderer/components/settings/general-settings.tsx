@@ -9,7 +9,7 @@ import { ipc, type Settings, type Theme } from "@/lib/ipc"
 /** A settings section's surface: a borderless card on the --settings-section tint (index.css). */
 function SectionCard({ children }: { children: React.ReactNode }) {
   return (
-    <Card size="sm" className="bg-settings-section ring-0">
+    <Card size="sm" className="border-none bg-settings-section">
       <CardContent className="select-none">{children}</CardContent>
     </Card>
   )
