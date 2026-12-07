@@ -1,6 +1,7 @@
 import { app, ipcMain, type BrowserWindow } from "electron"
 
 import type { AppInfo, MenuCommand, SettingsSection } from "../renderer/lib/ipc"
+import { isFeedback, sendFeedback } from "./feedback"
 import { installAppMenu, updateMenu } from "./menu"
 import { guardNavigation } from "./navigation"
 import {
@@ -53,20 +54,27 @@ ipcMain.handle(
 ipcMain.handle("app:openSettings", (_event, section: unknown) => {
   openSettings(section === "about" ? "about" : ("general" satisfies SettingsSection))
 })
+ipcMain.handle("app:sendFeedback", (_event, feedback: unknown) => {
+  if (!isFeedback(feedback)) throw new Error("Invalid feedback")
+  return sendFeedback(feedback)
+})
 ipcMain.handle("menu:setState", (_event, state) => updateMenu(state))
-ipcMain.handle("menu:dispatch", (_event, command: MenuCommand) => {
-  // From a window without the app's data (Settings): run it in the main window, brought forward.
+
+/** Runs a menu command in the main window, brought forward. */
+function runInMainWindow(command: MenuCommand): void {
   if (!mainWindow) return
   if (mainWindow.isMinimized()) mainWindow.restore()
   mainWindow.show()
   mainWindow.focus()
   mainWindow.webContents.send("menu:command", command)
-})
+}
+// From a window without the app's data (Settings).
+ipcMain.handle("menu:dispatch", (_event, command: MenuCommand) => runInMainWindow(command))
 registerSettingsIpc()
 
 void app.whenReady().then(() => {
   loadSettings()
-  installAppMenu()
+  installAppMenu(runInMainWindow)
   mainWindow = createMainWindow()
   if (checkForUpdatesAutomatically()) {
     // Not during launch: give the window time to load first.

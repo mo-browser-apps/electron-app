@@ -1,21 +1,22 @@
 import { app, BrowserWindow, Menu, type MenuItemConstructorOptions } from "electron"
 
-import type { MenuState } from "../renderer/lib/ipc"
+import type { MenuCommand, MenuState } from "../renderer/lib/ipc"
+import { FEEDBACK_ENABLED } from "./feedback"
 import { openSettings } from "./settings"
 import { checkForUpdates, UPDATES_ENABLED } from "./updates"
 
 const isMac = process.platform === "darwin"
 
 /**
- * The application menu. On macOS, About, Check for Updates and Settings… are in the app menu; on
- * Windows and Linux, Settings… is in File and the others in Help. About opens Settings on its
- * About page. Reload and DevTools exist only in development.
+ * The application menu. On macOS, About, Check for Updates, Send Feedback and Settings… are in the
+ * app menu; on Windows and Linux, Settings… is in File and the others in Help. About opens
+ * Settings on its About page. Reload and DevTools exist only in development.
  *
  * A command the renderer runs gets a `Command` value in src/renderer/lib/ipc.ts, an item here that
- * sends it to the main window (`webContents.send("menu:command", …)`), and its enabled state from
- * `updateMenu`, which receives what the renderer reports through `ipc.menu.setState`.
+ * passes it to `runCommand` (src/main/index.ts sends it to the main window), and its enabled state
+ * from `updateMenu`, which receives what the renderer reports through `ipc.menu.setState`.
  */
-export function installAppMenu(): void {
+export function installAppMenu(runCommand: (command: MenuCommand) => void): void {
   const about: MenuItemConstructorOptions = {
     label: `About ${app.name}`,
     click: () => openSettings("about"),
@@ -33,6 +34,10 @@ export function installAppMenu(): void {
         },
       ]
     : []
+  const feedback: MenuItemConstructorOptions[] = FEEDBACK_ENABLED
+    ? [{ label: "Send Feedback…", click: () => runCommand({ command: "sendFeedback" }) }]
+    : []
+  const help = [...updates, ...feedback]
   const view: MenuItemConstructorOptions[] = [
     { role: "resetZoom" },
     { role: "zoomIn" },
@@ -55,7 +60,7 @@ export function installAppMenu(): void {
           role: "appMenu",
           submenu: [
             about,
-            ...updates,
+            ...help,
             { type: "separator" },
             settings,
             { type: "separator" },
@@ -77,10 +82,10 @@ export function installAppMenu(): void {
         { label: "File", submenu: [settings, { type: "separator" }, { role: "close" }] },
         { role: "editMenu" },
         { label: "View", submenu: view },
-        { role: "help", submenu: [...updates, ...(UPDATES_ENABLED ? [{ type: "separator" } as const] : []), about] },
+        { role: "help", submenu: [...help, ...(help.length ? [{ type: "separator" } as const] : []), about] },
       ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
-/** Enables and labels the renderer's menu commands. The template has none yet. */
+/** Enables and labels the renderer's menu commands. Send Feedback… needs no guard. */
 export function updateMenu(_state: MenuState): void {}

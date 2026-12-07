@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { FeedbackDialog } from "@/components/feedback/feedback-dialog"
 import { Kbd } from "@/components/ui/kbd"
 import { ipc } from "@/lib/ipc"
 import { hasModKey, MOD } from "@/lib/platform"
@@ -16,6 +17,16 @@ function openSettings() {
  * app; keep the toolbar's drag region and the Settings shortcut.
  */
 export function HomeApp() {
+  const [feedbackOpen, setFeedbackOpen] = React.useState(false)
+
+  React.useEffect(
+    () =>
+      ipc.menu.onCommand(({ command }) => {
+        if (command === "sendFeedback") setFeedbackOpen(true)
+      }),
+    [],
+  )
+
   // Settings: the menu binds ⌘, too, but a key press sent to the page (an e2e test) never reaches
   // a native menu. Opening Settings twice only focuses it.
   React.useEffect(() => {
@@ -42,6 +53,7 @@ export function HomeApp() {
           Press <Kbd>{MOD},</Kbd> to open Settings
         </p>
       </main>
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </div>
   )
 }

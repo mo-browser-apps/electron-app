@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { app, ipcMain, nativeTheme, type BrowserWindow } from "electron"
 
 import type { Settings, SettingsSection, Theme } from "../renderer/lib/ipc"
+import { FEEDBACK_ENABLED } from "./feedback"
 import { checkForUpdates, UPDATES_ENABLED } from "./updates"
 import { createWindow, loadRoute } from "./window"
 
@@ -51,6 +52,7 @@ function currentSettings(): Settings {
   return {
     checkForUpdatesAutomatically: checkForUpdatesAutomatically(),
     updatesEnabled: UPDATES_ENABLED,
+    feedbackEnabled: FEEDBACK_ENABLED,
     theme: stored.theme,
   }
 }

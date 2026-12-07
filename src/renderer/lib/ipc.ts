@@ -21,11 +21,24 @@ export type Settings = {
   checkForUpdatesAutomatically: boolean
   /** Whether this build can update: a packaged release build. Without it, Settings hides the update controls. */
   updatesEnabled: boolean
+  /** Whether this build takes feedback: a Drover release of an app with feedback on. Without it, Send Feedback is hidden. */
+  feedbackEnabled: boolean
   theme: Theme
 }
 
-/** A command the application menu sends to the main window. The template has none yet. */
-export type Command = never
+export type FeedbackCategory = "bug" | "feature" | "question" | "other"
+
+/** What the user entered in the feedback form. The main process adds the app version and system. */
+export type Feedback = {
+  /** Up to 5,000 characters. */
+  text: string
+  category?: FeedbackCategory
+  /** Only what the user typed in the optional email field. */
+  email?: string
+}
+
+/** A command the application menu sends to the main window. */
+export type Command = "sendFeedback"
 
 export type MenuCommand = { command: Command }
 
@@ -42,6 +55,8 @@ export interface Ipc {
     getAppInfo(): Promise<AppInfo>
     /** Opens the Settings window (or focuses it) on `section`. */
     openSettings(section: SettingsSection): Promise<void>
+    /** Sends the feedback to Drover; true when it was accepted. */
+    sendFeedback(feedback: Feedback): Promise<boolean>
   }
   settings: {
     getSettings(): Promise<Settings>
