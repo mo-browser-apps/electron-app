@@ -37,8 +37,8 @@ export type Feedback = {
   email?: string
 }
 
-/** A command the application menu sends to the main window. */
-export type Command = "sendFeedback"
+/** A command the application menu sends to the main window. The template has none yet. */
+export type Command = never
 
 export type MenuCommand = { command: Command }
 
@@ -55,6 +55,8 @@ export interface Ipc {
     getAppInfo(): Promise<AppInfo>
     /** Opens the Settings window (or focuses it) on `section`. */
     openSettings(section: SettingsSection): Promise<void>
+    /** Opens the Send Feedback window (or focuses it, with its draft). */
+    openFeedback(): Promise<void>
     /** Sends the feedback to Drover; true when it was accepted. */
     sendFeedback(feedback: Feedback): Promise<boolean>
   }

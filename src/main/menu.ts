@@ -1,22 +1,22 @@
 import { app, BrowserWindow, Menu, type MenuItemConstructorOptions } from "electron"
 
-import type { MenuCommand, MenuState } from "../renderer/lib/ipc"
-import { FEEDBACK_ENABLED } from "./feedback"
+import type { MenuState } from "../renderer/lib/ipc"
+import { FEEDBACK_ENABLED, openFeedback } from "./feedback"
 import { openSettings } from "./settings"
 import { checkForUpdates, UPDATES_ENABLED } from "./updates"
 
 const isMac = process.platform === "darwin"
 
 /**
- * The application menu. On macOS, About, Check for Updates, Send Feedback and Settings… are in the
+ * The application menu. On macOS, About, Check for Updates, Send Feedback… and Settings… are in the
  * app menu; on Windows and Linux, Settings… is in File and the others in Help. About opens
  * Settings on its About page. Reload and DevTools exist only in development.
  *
  * A command the renderer runs gets a `Command` value in src/renderer/lib/ipc.ts, an item here that
- * passes it to `runCommand` (src/main/index.ts sends it to the main window), and its enabled state
- * from `updateMenu`, which receives what the renderer reports through `ipc.menu.setState`.
+ * sends it to the main window (`webContents.send("menu:command", …)`), and its enabled state from
+ * `updateMenu`, which receives what the renderer reports through `ipc.menu.setState`.
  */
-export function installAppMenu(runCommand: (command: MenuCommand) => void): void {
+export function installAppMenu(): void {
   const about: MenuItemConstructorOptions = {
     label: `About ${app.name}`,
     click: () => openSettings("about"),
@@ -35,7 +35,7 @@ export function installAppMenu(runCommand: (command: MenuCommand) => void): void
       ]
     : []
   const feedback: MenuItemConstructorOptions[] = FEEDBACK_ENABLED
-    ? [{ label: "Send Feedback…", click: () => runCommand({ command: "sendFeedback" }) }]
+    ? [{ label: "Send Feedback…", click: () => openFeedback() }]
     : []
   const help = [...updates, ...feedback]
   const view: MenuItemConstructorOptions[] = [
@@ -87,5 +87,5 @@ export function installAppMenu(runCommand: (command: MenuCommand) => void): void
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
-/** Enables and labels the renderer's menu commands. Send Feedback… needs no guard. */
+/** Enables and labels the renderer's menu commands. The template has none yet. */
 export function updateMenu(_state: MenuState): void {}

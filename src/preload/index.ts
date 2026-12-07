@@ -8,6 +8,7 @@ const ipc: Ipc = {
   app: {
     getAppInfo: () => ipcRenderer.invoke("app:getAppInfo"),
     openSettings: (section) => ipcRenderer.invoke("app:openSettings", section),
+    openFeedback: () => ipcRenderer.invoke("app:openFeedback"),
     sendFeedback: (feedback) => ipcRenderer.invoke("app:sendFeedback", feedback),
   },
   settings: {

@@ -1,6 +1,5 @@
 import * as React from "react"
 
-import { FeedbackDialog } from "@/components/feedback/feedback-dialog"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
@@ -14,7 +13,6 @@ export function AboutSettings() {
   const [info, setInfo] = React.useState<AppInfo | null>(null)
   const [settings, setSettings] = React.useState<Settings | null>(null)
   const [checking, setChecking] = React.useState(false)
-  const [feedbackOpen, setFeedbackOpen] = React.useState(false)
 
   React.useEffect(() => {
     ipc.app
@@ -34,6 +32,10 @@ export function AboutSettings() {
       .checkForUpdates()
       .catch((error: unknown) => console.warn("Couldn't check for updates:", error))
       .finally(() => setChecking(false))
+  }
+
+  function openFeedback() {
+    ipc.app.openFeedback().catch((error: unknown) => console.warn("Couldn't open Send Feedback:", error))
   }
 
   return (
@@ -60,12 +62,11 @@ export function AboutSettings() {
           </Button>
         )}
         {settings?.feedbackEnabled && (
-          <Button variant="secondary" size="sm" onClick={() => setFeedbackOpen(true)}>
+          <Button variant="secondary" size="sm" onClick={openFeedback}>
             Send Feedback
           </Button>
         )}
       </div>
-      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </div>
   )
 }

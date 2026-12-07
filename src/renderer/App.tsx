@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { FeedbackApp } from "@/components/feedback/feedback-app"
 import { HomeApp } from "@/components/home/home-app"
 import { SettingsApp } from "@/components/settings/settings-app"
 import { isMac } from "@/lib/platform"
@@ -12,10 +13,12 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener("hashchange", onChange)
 }
 
-// Two windows load this renderer: the main window at `#/`, and the Settings window
-// (src/main/settings.ts) at `#/settings/<section>`.
+// Three windows load this renderer: the main window at `#/`, the Settings window
+// (src/main/settings.ts) at `#/settings/<section>`, and Send Feedback (src/main/feedback.ts) at
+// `#/feedback`.
 export default function App() {
   const hash = React.useSyncExternalStore(subscribe, () => window.location.hash)
   const [screen, section] = hash.replace(/^#\/?/, "").split("/")
-  return screen === "settings" ? <SettingsApp section={section} /> : <HomeApp />
+  if (screen === "settings") return <SettingsApp section={section} />
+  return screen === "feedback" ? <FeedbackApp /> : <HomeApp />
 }
