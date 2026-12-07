@@ -56,8 +56,9 @@ test("the Settings sidebar switches sections and About shows the app's name and 
   // Read from package.json by the main process, not written in the page.
   await expect(settings.getByRole("heading", { level: 2, name: packageJson.productName })).toBeVisible()
   await expect(settings.getByText(`Version ${packageJson.version}`)).toBeVisible()
-  // A development build can't update, so it offers no update check.
+  // A development build can't update or take feedback, so it offers neither.
   await expect(settings.getByRole("button", { name: /Check for Updates/ })).toHaveCount(0)
+  await expect(settings.getByRole("button", { name: "Send Feedback" })).toHaveCount(0)
 
   await settings.getByRole("link", { name: "General" }).click()
   await expect(settings.getByRole("heading", { level: 1, name: "General" })).toBeVisible()

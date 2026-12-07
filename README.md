@@ -27,18 +27,20 @@ npm run package
 
 This builds an unsigned installer for the current platform in `dist/`.
 
-## Updates and Signing
+## Updates, Feedback and Signing
 
 Releases are built, signed and hosted by Drover. Each release build points the app at its update server.
 Builds from this repository have no update server, so they don't check for updates.
 
 The app checks for updates at startup, from the menu and from Settings. macOS installs updates only in a signed build.
 
+When the app takes feedback in Drover, its release builds offer Send Feedback in the menu and in Settings. Other builds don't.
+
 ## Project Layout
 
 | Path | Contents |
 | --- | --- |
-| `src/main` | Main process: windows, menu, settings, updates |
+| `src/main` | Main process: windows, menu, settings, updates, feedback |
 | `src/preload` | The bridge between the renderer and the main process |
 | `src/renderer` | React UI |
 | `test/e2e` | End-to-end tests |
