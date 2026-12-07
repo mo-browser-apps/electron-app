@@ -37,6 +37,9 @@ export type Feedback = {
   email?: string
 }
 
+/** How sending went: `refused` when Drover answered but didn't take it, `offline` without an answer. */
+export type FeedbackResult = "sent" | "refused" | "offline"
+
 /** A command the application menu sends to the main window. The template has none yet. */
 export type Command = never
 
@@ -57,8 +60,8 @@ export interface Ipc {
     openSettings(section: SettingsSection): Promise<void>
     /** Opens the Send Feedback window (or focuses it, with its draft). */
     openFeedback(): Promise<void>
-    /** Sends the feedback to Drover; true when it was accepted. */
-    sendFeedback(feedback: Feedback): Promise<boolean>
+    /** Sends the feedback to Drover. */
+    sendFeedback(feedback: Feedback): Promise<FeedbackResult>
   }
   settings: {
     getSettings(): Promise<Settings>

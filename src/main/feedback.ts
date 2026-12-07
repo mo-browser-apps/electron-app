@@ -1,7 +1,7 @@
-import { app, type BrowserWindow } from "electron"
+import { app, net, type BrowserWindow } from "electron"
 
 import { isFeedbackEmail } from "../renderer/lib/email"
-import type { Feedback, FeedbackCategory } from "../renderer/lib/ipc"
+import type { Feedback, FeedbackCategory, FeedbackResult } from "../renderer/lib/ipc"
 import { createWindow } from "./window"
 
 // Built in from the environment by electron.vite.config.ts.
@@ -63,11 +63,12 @@ export function openFeedback(): void {
   feedbackWindow = win
 }
 
-/** Sends one message to Drover; resolves true when Drover accepted it (202). */
-export async function sendFeedback({ text, category, email }: Feedback): Promise<boolean> {
-  if (!FEEDBACK_ENABLED) return false
+/** Sends one message to Drover, which takes it with a 202. */
+export async function sendFeedback({ text, category, email }: Feedback): Promise<FeedbackResult> {
+  if (!FEEDBACK_ENABLED) return "refused"
   try {
-    const response = await fetch(__DROVER_FEEDBACK_URL__, {
+    // Chromium's network stack, like the updater: it uses the system's proxy and certificates.
+    const response = await net.fetch(__DROVER_FEEDBACK_URL__, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -88,9 +89,9 @@ export async function sendFeedback({ text, category, email }: Feedback): Promise
       }),
       signal: AbortSignal.timeout(30_000),
     })
-    return response.status === 202
+    return response.status === 202 ? "sent" : "refused"
   } catch (error) {
     console.warn("Couldn't send feedback:", error)
-    return false
+    return "offline"
   }
 }

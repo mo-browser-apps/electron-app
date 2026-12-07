@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { isFeedbackEmail, MAX_EMAIL } from "@/lib/email"
-import { ipc, type FeedbackCategory } from "@/lib/ipc"
+import { ipc, type FeedbackCategory, type FeedbackResult } from "@/lib/ipc"
 
 // The values Drover accepts as `category`.
 const CATEGORIES: { label: string; value: FeedbackCategory | null }[] = [
@@ -34,12 +34,14 @@ export function FeedbackApp() {
   const [text, setText] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [emailInvalid, setEmailInvalid] = React.useState(false)
-  const [status, setStatus] = React.useState<"editing" | "sending" | "failed" | "sent">("editing")
+  const [status, setStatus] = React.useState<"editing" | "sending" | FeedbackResult>("editing")
   const emailRef = React.useRef<HTMLInputElement>(null)
+  // The browser's own limit may count some characters differently, so check again here.
+  const tooLong = text.length > MAX_LENGTH
 
   function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (status === "sending" || !text.trim()) return
+    if (status === "sending" || !text.trim() || tooLong) return
     if (!isFeedbackEmail(email)) {
       setEmailInvalid(true)
       emailRef.current?.focus()
@@ -48,10 +50,10 @@ export function FeedbackApp() {
     setStatus("sending")
     ipc.app
       .sendFeedback({ text, category: category ?? undefined, email: email.trim() || undefined })
-      .then((sent) => setStatus(sent ? "sent" : "failed"))
+      .then(setStatus)
       .catch((error: unknown) => {
         console.warn("Couldn't send feedback:", error)
-        setStatus("failed")
+        setStatus("offline")
       })
   }
 
@@ -76,6 +78,7 @@ export function FeedbackApp() {
   }
 
   const sending = status === "sending"
+  const failed = status === "refused" || status === "offline"
 
   return (
     <main className="h-svh overflow-y-auto bg-background">
@@ -98,7 +101,7 @@ export function FeedbackApp() {
               </SelectContent>
             </Select>
           </Field>
-          <Field>
+          <Field data-invalid={tooLong || undefined}>
             <FieldLabel htmlFor="feedback-message">Message</FieldLabel>
             <Textarea
               id="feedback-message"
@@ -108,6 +111,7 @@ export function FeedbackApp() {
               autoFocus
               className="max-h-64 min-h-32"
               aria-describedby="feedback-message-count"
+              aria-invalid={tooLong || undefined}
             />
             <FieldDescription id="feedback-message-count" className="text-right tabular-nums">
               {count.format(text.length)} / {count.format(MAX_LENGTH)}
@@ -134,17 +138,21 @@ export function FeedbackApp() {
             )}
           </Field>
         </FieldGroup>
-        {status === "failed" && (
+        {failed && (
           <Alert variant="destructive">
             <CircleAlertIcon />
             <AlertTitle>Couldn't send your feedback</AlertTitle>
-            <AlertDescription>Check your internet connection and try again.</AlertDescription>
+            <AlertDescription>
+              {status === "offline"
+                ? "Check your internet connection and try again."
+                : "Feedback can't be sent right now. Try again later."}
+            </AlertDescription>
           </Alert>
         )}
         <div className="flex justify-end">
-          <Button type="submit" disabled={sending || !text.trim()}>
+          <Button type="submit" disabled={sending || !text.trim() || tooLong}>
             {sending && <Spinner data-icon="inline-start" />}
-            {status === "failed" ? "Try Again" : "Send"}
+            {failed ? "Try Again" : "Send"}
           </Button>
         </div>
       </form>
